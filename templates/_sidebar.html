@@ -1,0 +1,126 @@
+{% import "_icons.html" as icons %}
+<div class="space-y-6 text-sm">
+
+  <section>
+    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-2">Библиотека</h3>
+    <ul class="space-y-0.5">
+      {# Галерея — все файлы, открыта по умолчанию (href="/") #}
+      <li>
+        <a href="/"
+           class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition
+                  {% if is_default|default(false) %}bg-indigo-50 text-indigo-700 font-medium{% else %}text-slate-700{% endif %}">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="{% if is_default|default(false) %}text-indigo-600{% else %}text-slate-400{% endif %}">{{ icons.gallery("w-4 h-4") }}</span>
+            <span class="truncate">Галерея</span>
+          </span>
+          <span class="text-xs text-slate-400 tabular-nums">{{ library_total|default(0) }}</span>
+        </a>
+      </li>
+
+      {# param='kind' → фильтр по типу файла (Фото = всё, кроме видео; Видео);
+         param='type' → фильтр по тегу содержимого (чеки/документы/скриншоты). #}
+      {% set tabs = [
+        ('kind', 'photo', 'Фото'),
+        ('kind', 'video', 'Видео'),
+        ('type', 'receipt', 'Чеки'),
+        ('type', 'document', 'Документы'),
+        ('type', 'screenshot', 'Скриншоты'),
+      ] %}
+      {% for param, value, label in tabs %}
+        {% set is_act = (param == 'kind' and active.kind == value) or (param == 'type' and active.type == value) %}
+        {% set cnt = kind_counts.get(value, 0) if param == 'kind' else type_counts.get(value, 0) %}
+        <li>
+          <a href="/?{{ param }}={{ value }}"
+             class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition
+                    {% if is_act %}bg-indigo-50 text-indigo-700 font-medium{% else %}text-slate-700{% endif %}">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="{% if is_act %}text-indigo-600{% else %}text-slate-400{% endif %}">
+                {% if value == 'photo' %}{{ icons.photo("w-4 h-4") }}
+                {% elif value == 'video' %}{{ icons.video("w-4 h-4") }}
+                {% elif value == 'receipt' %}{{ icons.receipt("w-4 h-4") }}
+                {% elif value == 'document' %}{{ icons.document("w-4 h-4") }}
+                {% elif value == 'screenshot' %}{{ icons.screenshot("w-4 h-4") }}{% endif %}
+              </span>
+              <span class="truncate">{{ label }}</span>
+            </span>
+            <span class="text-xs text-slate-400 tabular-nums">{{ cnt }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if sidebar_persons %}
+    <section>
+      <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-2">Люди</h3>
+      <ul class="space-y-0.5">
+        {% for p in sidebar_persons %}
+          <li>
+            <a href="/?person={{ p.id }}"
+               class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition
+                      {% if active.person == p.id|string %}bg-indigo-50 text-indigo-700 font-medium{% else %}text-slate-700{% endif %}">
+              <span class="flex items-center gap-2.5 min-w-0">
+                {% if p.cover_face_id %}
+                  <img src="/img/face/{{ p.cover_face_id }}" class="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200" alt="">
+                {% else %}
+                  <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-400">{{ icons.user("w-4 h-4") }}</span>
+                {% endif %}
+                <span class="truncate">{{ p.name or 'Без имени' }}</span>
+              </span>
+              <span class="text-xs text-slate-400 tabular-nums">{{ p.file_count }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      <a href="/persons" class="block mt-2 px-2 text-xs text-indigo-600 hover:underline">Все люди →</a>
+    </section>
+  {% endif %}
+
+  {% if tags_by_kind.get('location') %}
+    <section>
+      <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-2">Места</h3>
+      <ul class="space-y-0.5">
+        {% for t in tags_by_kind.location[:12] %}
+          <li>
+            <a href="/?location={{ t.value }}"
+               class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition
+                      {% if active.location == t.value %}bg-indigo-50 text-indigo-700 font-medium{% else %}text-slate-700{% endif %}">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="text-slate-400">{{ icons.location("w-4 h-4") }}</span>
+                <span class="truncate capitalize">{{ t.value }}</span>
+              </span>
+              <span class="text-xs text-slate-400 tabular-nums">{{ t.count }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if tags_by_kind.get('year') %}
+    <section>
+      <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-2">Годы</h3>
+      <ul class="space-y-0.5">
+        {% for t in tags_by_kind.year %}
+          <li>
+            <a href="/?year={{ t.value }}"
+               class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition
+                      {% if active.year == t.value %}bg-indigo-50 text-indigo-700 font-medium{% else %}text-slate-700{% endif %}">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="text-slate-400">{{ icons.calendar("w-4 h-4") }}</span>
+                <span class="truncate">{{ t.value }}</span>
+              </span>
+              <span class="text-xs text-slate-400 tabular-nums">{{ t.count }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if active.type or active.location or active.year or active.person or query %}
+    <a href="/" class="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 px-2 pt-1">
+      {{ icons.xmark("w-4 h-4") }} Сбросить фильтры
+    </a>
+  {% endif %}
+</div>

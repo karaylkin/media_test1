@@ -1,0 +1,19 @@
+{% import "_icons.html" as icons %}
+{% if error %}
+  <div class="flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+    {{ icons.warning("w-4 h-4 shrink-0") }} {{ error }}
+  </div>
+{% else %}
+  <div class="flex items-center justify-between gap-3 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm">
+    <span class="flex items-center gap-2 min-w-0 text-slate-700">
+      {{ icons.photo("w-4 h-4 text-slate-400 shrink-0") }}
+      <span class="truncate">{{ original_filename }}</span>
+    </span>
+    <span hx-get="/_status/{{ file_id }}"
+          hx-trigger="load delay:1s, every 3s"
+          hx-swap="outerHTML"
+          class="flex items-center gap-1.5 text-xs text-slate-500 shrink-0">
+      {{ icons.spinner("w-4 h-4") }} обрабатывается
+    </span>
+  </div>
+{% endif %}

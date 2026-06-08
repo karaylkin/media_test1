@@ -1,0 +1,17 @@
+{% import "_icons.html" as icons %}
+{% if status == 'ready' %}
+  <span class="flex items-center gap-1.5 text-xs text-emerald-600 font-medium shrink-0">
+    {{ icons.check("w-4 h-4") }} готово
+  </span>
+{% elif status == 'failed' %}
+  <span class="flex items-center gap-1.5 text-xs text-red-600 font-medium shrink-0" title="{{ error or '' }}">
+    {{ icons.xmark("w-4 h-4") }} ошибка
+  </span>
+{% else %}
+  <span hx-get="/_status/{{ file_id }}"
+        hx-trigger="every 2s"
+        hx-swap="outerHTML"
+        class="flex items-center gap-1.5 text-xs text-slate-500 shrink-0">
+    {{ icons.spinner("w-4 h-4") }} {{ status }}
+  </span>
+{% endif %}

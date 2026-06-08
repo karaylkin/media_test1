@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Галерея — media-cloud{% endblock %}
+
+{% block content %}
+  {% if not is_default and (query or active.type or active.location or active.year or active.person) %}
+    <div class="mb-5 flex flex-wrap items-center gap-2 text-sm">
+      <span class="text-slate-500">Найдено: <b class="text-slate-900">{{ total }}</b></span>
+      {% if query %}
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full">{{ icons.search("w-3.5 h-3.5") }} «{{ query }}»</span>
+      {% endif %}
+      {% if active_person %}
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full">{{ icons.user("w-3.5 h-3.5") }} {{ active_person.name or 'без имени' }}</span>
+      {% endif %}
+      {% if active.location %}
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full capitalize">{{ icons.location("w-3.5 h-3.5") }} {{ active.location }}</span>
+      {% endif %}
+      {% if active.year %}
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full">{{ icons.calendar("w-3.5 h-3.5") }} {{ active.year }}</span>
+      {% endif %}
+      {% if active.type %}
+        <span class="inline-flex items-center px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full">{{ active.type }}</span>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if not months %}
+    <div class="flex flex-col items-center justify-center py-24 text-center">
+      <span class="flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 mb-4">
+        {{ icons.gallery("w-8 h-8") }}
+      </span>
+      {% if is_default %}
+        <p class="text-slate-500">Пока пусто.</p>
+        <a href="/upload" class="text-indigo-600 hover:underline text-sm mt-1">Загрузите первые файлы →</a>
+      {% elif query or active.type or active.location or active.year or active.person %}
+        <p class="text-slate-500">Ничего не нашлось.</p>
+        <a href="/" class="text-indigo-600 hover:underline text-sm mt-1">Сбросить фильтры</a>
+      {% else %}
+        <p class="text-slate-500">Пока пусто.</p>
+        <a href="/upload" class="text-indigo-600 hover:underline text-sm mt-1">Загрузите первые файлы →</a>
+      {% endif %}
+    </div>
+  {% else %}
+    {% for month in months %}
+      {% if not is_semantic %}
+        <h2 class="text-sm font-semibold text-slate-500 mb-3 mt-8 first:mt-0">
+          {{ month.label_dt|month_fmt }}
+        </h2>
+      {% endif %}
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-8 gap-3">
+        {% for f in month.files %}
+          {% include "_file_card.html" %}
+        {% endfor %}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

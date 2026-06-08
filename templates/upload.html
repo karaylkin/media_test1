@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Загрузка — media-cloud{% endblock %}
+
+{% block content %}
+  <h1 class="text-xl font-semibold text-slate-900 mb-5">Загрузка</h1>
+
+  <div id="drop-zone"
+       class="relative bg-white border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center transition
+              hover:border-indigo-400 cursor-pointer">
+    <input id="file-input" type="file" multiple
+           accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime"
+           class="hidden">
+
+    <div class="flex flex-col items-center pointer-events-none">
+      <span class="flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 mb-4">
+        {{ icons.upload("w-8 h-8") }}
+      </span>
+      <p class="text-slate-700 font-medium">Перетащите файлы сюда</p>
+      <p class="text-slate-400 text-sm mt-1">или нажмите, чтобы выбрать — можно несколько сразу</p>
+      <p class="text-slate-400 text-xs mt-4">JPEG, PNG, WebP, HEIC, MP4, MOV · до 500 МБ</p>
+    </div>
+  </div>
+
+  <div id="upload-results" class="mt-6 space-y-2"></div>
+
+  <script>
+    (function () {
+      const zone = document.getElementById('drop-zone');
+      const input = document.getElementById('file-input');
+      const results = document.getElementById('upload-results');
+
+      function uploadOne(file) {
+        const fd = new FormData();
+        fd.append('file', file);
+        return fetch('/upload', { method: 'POST', body: fd })
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            results.insertAdjacentHTML('afterbegin', html);
+            // Let HTMX wire up the polling triggers in the freshly inserted fragment.
+            if (window.htmx) { window.htmx.process(results); }
+          })
+          .catch(function () {
+            results.insertAdjacentHTML('afterbegin',
+              '<div class="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">Ошибка загрузки файла: ' +
+              (file.name || '') + '</div>');
+          });
+      }
+
+      function uploadFiles(fileList) {
+        const files = Array.from(fileList);
+        files.forEach(uploadOne);
+      }
+
+      zone.addEventListener('click', function () { input.click(); });
+
+      input.addEventListener('change', function () {
+        if (input.files.length) { uploadFiles(input.files); input.value = ''; }
+      });
+
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) {
+          e.preventDefault(); e.stopPropagation();
+          zone.classList.add('border-indigo-500', 'bg-indigo-50/40');
+        });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) {
+          e.preventDefault(); e.stopPropagation();
+          zone.classList.remove('border-indigo-500', 'bg-indigo-50/40');
+        });
+      });
+      zone.addEventListener('drop', function (e) {
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          uploadFiles(e.dataTransfer.files);
+        }
+      });
+    })();
+  </script>
+{% endblock %}

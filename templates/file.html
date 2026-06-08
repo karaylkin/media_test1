@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}{{ file.original_filename }} — media-cloud{% endblock %}
+
+{% block content %}
+  <a href="javascript:history.back()" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 transition">
+    {{ icons.back("w-4 h-4") }} Назад
+  </a>
+
+  <div class="mt-4 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
+
+    <div class="bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center min-h-[60vh] ring-1 ring-slate-200">
+      {% if file.kind == 'video' %}
+        <video controls preload="metadata" class="max-h-[80vh] w-full">
+          <source src="/img/file/{{ file.id }}" type="{{ file.mime_type }}">
+          Ваш браузер не поддерживает воспроизведение этого видео.
+        </video>
+      {% else %}
+        <img src="/img/file/{{ file.id }}" class="max-h-[80vh] w-full object-contain" alt="">
+      {% endif %}
+    </div>
+
+    <aside class="space-y-4 text-sm">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <h2 class="font-semibold text-slate-900 mb-3 break-words">{{ file.original_filename }}</h2>
+        <dl class="space-y-2 text-slate-600">
+          {% if file.width and file.height %}
+            <div class="flex justify-between"><dt class="text-slate-400">Разрешение</dt><dd>{{ file.width }} × {{ file.height }}</dd></div>
+          {% endif %}
+          {% if file.duration %}
+            <div class="flex justify-between"><dt class="text-slate-400">Длительность</dt><dd>{{ file.duration|duration_fmt }}</dd></div>
+          {% endif %}
+          <div class="flex justify-between"><dt class="text-slate-400">Размер</dt><dd>{{ file.size_bytes|size_fmt }}</dd></div>
+          {% if file.taken_at %}
+            <div class="flex justify-between"><dt class="text-slate-400">Снято</dt><dd>{{ file.taken_at|date_fmt }}</dd></div>
+          {% endif %}
+          <div class="flex justify-between"><dt class="text-slate-400">Загружено</dt><dd>{{ file.created_at|date_fmt }}</dd></div>
+        </dl>
+      </div>
+
+      <div class="space-y-2">
+        <a href="/img/file/{{ file.id }}" download
+           class="flex items-center justify-center gap-2 w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+          {{ icons.download("w-5 h-5") }} Скачать оригинал
+        </a>
+        <form action="/photo/{{ file.id }}/delete" method="post"
+              onsubmit="return confirm('Удалить этот файл навсегда?')">
+          <button class="flex items-center justify-center gap-2 w-full py-2.5 text-red-600 hover:bg-red-50 rounded-xl text-sm font-medium transition">
+            {{ icons.trash("w-5 h-5") }} Удалить
+          </button>
+        </form>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

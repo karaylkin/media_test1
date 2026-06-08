@@ -1,0 +1,14 @@
+<form id="person-name-form-{{ person.id }}"
+      hx-post="/persons/{{ person.id }}/rename"
+      hx-trigger="submit, blur from:input[name=name]"
+      hx-target="this"
+      hx-swap="outerHTML"
+      class="flex items-center gap-2">
+  <input
+    name="name"
+    value="{{ person.name or '' }}"
+    placeholder="Дать имя…"
+    class="text-2xl font-semibold text-slate-900 border-b-2 border-transparent focus:border-indigo-500 focus:outline-none bg-transparent px-0.5 transition"
+    autocomplete="off"
+  >
+</form>
